@@ -17,6 +17,15 @@ st.write(
     """
 )
 
+# Define ticket categories.
+CATEGORIES = [
+    "Bug Report",
+    "Installation Support",
+    "Analytics & Metrics",
+    "General Inquiry",
+    "Performance",
+]
+
 # Create a random Pandas dataframe with existing tickets.
 if "df" not in st.session_state:
 
@@ -52,22 +61,13 @@ if "df" not in st.session_state:
         "Cross-platform CLI compatibility questions",
     ]
 
-    # Define ticket categories.
-    categories = [
-        "Bug Report",
-        "Installation Support",
-        "Analytics & Metrics",
-        "General Inquiry",
-        "Performance",
-    ]
-
     # Generate the dataframe with 100 rows/tickets.
     data = {
         "ID": [f"TICKET-{i}" for i in range(1100, 1000, -1)],
         "Issue": np.random.choice(issue_descriptions, size=100),
         "Status": np.random.choice(["Open", "In Progress", "Closed"], size=100),
         "Priority": np.random.choice(["High", "Medium", "Low"], size=100),
-        "Category": np.random.choice(categories, size=100),
+        "Category": np.random.choice(CATEGORIES, size=100),
         "Date Submitted": [
             datetime.date(2023, 6, 1) + datetime.timedelta(days=random.randint(0, 182))
             for _ in range(100)
@@ -90,7 +90,7 @@ with st.form("add_ticket_form"):
     priority = st.selectbox("Priority", ["High", "Medium", "Low"])
     category = st.selectbox(
         "Category",
-        ["Bug Report", "Installation Support", "Analytics & Metrics", "General Inquiry", "Performance"],
+        CATEGORIES,
     )
     submitted = st.form_submit_button("Submit")
 
@@ -149,7 +149,7 @@ edited_df = st.data_editor(
         "Category": st.column_config.SelectboxColumn(
             "Category",
             help="Ticket category",
-            options=["Bug Report", "Installation Support", "Analytics & Metrics", "General Inquiry", "Performance"],
+            options=CATEGORIES,
             required=True,
         ),
     },
