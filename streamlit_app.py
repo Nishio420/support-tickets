@@ -45,6 +45,20 @@ if "df" not in st.session_state:
         "Inventory management system errors",
         "Customer data not loading in CRM",
         "Collaboration tool not sending notifications",
+        "CLI tool installation issues on mobile platform",
+        "Paid traffic metrics dashboard not updating",
+        "Ad segmentation reports showing incorrect data",
+        "Need guidance on analytics tool integration",
+        "Cross-platform CLI compatibility questions",
+    ]
+
+    # Define ticket categories.
+    categories = [
+        "Bug Report",
+        "Installation Support",
+        "Analytics & Metrics",
+        "General Inquiry",
+        "Performance",
     ]
 
     # Generate the dataframe with 100 rows/tickets.
@@ -53,6 +67,7 @@ if "df" not in st.session_state:
         "Issue": np.random.choice(issue_descriptions, size=100),
         "Status": np.random.choice(["Open", "In Progress", "Closed"], size=100),
         "Priority": np.random.choice(["High", "Medium", "Low"], size=100),
+        "Category": np.random.choice(categories, size=100),
         "Date Submitted": [
             datetime.date(2023, 6, 1) + datetime.timedelta(days=random.randint(0, 182))
             for _ in range(100)
@@ -73,6 +88,10 @@ st.header("Add a ticket")
 with st.form("add_ticket_form"):
     issue = st.text_area("Describe the issue")
     priority = st.selectbox("Priority", ["High", "Medium", "Low"])
+    category = st.selectbox(
+        "Category",
+        ["Bug Report", "Installation Support", "Analytics & Metrics", "General Inquiry", "Performance"],
+    )
     submitted = st.form_submit_button("Submit")
 
 if submitted:
@@ -87,6 +106,7 @@ if submitted:
                 "Issue": issue,
                 "Status": "Open",
                 "Priority": priority,
+                "Category": category,
                 "Date Submitted": today,
             }
         ]
@@ -124,6 +144,12 @@ edited_df = st.data_editor(
             "Priority",
             help="Priority",
             options=["High", "Medium", "Low"],
+            required=True,
+        ),
+        "Category": st.column_config.SelectboxColumn(
+            "Category",
+            help="Ticket category",
+            options=["Bug Report", "Installation Support", "Analytics & Metrics", "General Inquiry", "Performance"],
             required=True,
         ),
     },
@@ -170,3 +196,18 @@ priority_plot = (
     )
 )
 st.altair_chart(priority_plot, use_container_width=True, theme="streamlit")
+
+st.write("##### Tickets by category")
+category_plot = (
+    alt.Chart(edited_df)
+    .mark_bar()
+    .encode(
+        x="Category:N",
+        y="count():Q",
+        color="Category:N",
+    )
+    .configure_legend(
+        orient="bottom", titleFontSize=14, labelFontSize=14, titlePadding=5
+    )
+)
+st.altair_chart(category_plot, use_container_width=True, theme="streamlit")
